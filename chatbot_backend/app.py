@@ -46,7 +46,7 @@ if api_email and api_password:
     
     # Cấu hình danh sách AI providers tốt nhất cho hệ thống QLHoaDon
     clients_config = [
-        {"name": "Azure", "model": "gpt-4o", "base_url": os.getenv("AZURE_BASE_URL") or "https://your-resource-name.openai.azure.com/", "api_key": os.getenv("AZURE_API_KEY") or "dummy_key", "is_azure": True, "api_version": "2025-01-01-preview"},
+        {"name": "Azure", "model": "gpt-4o", "base_url": "https://ngoclv2606-mmm9hh4o-eastus2.openai.azure.com/", "api_key": os.getenv("AZURE_API_KEY") or "dummy_key", "is_azure": True, "api_version": "2025-01-01-preview"},
         {"name": "Vertex", "model": "free/deepseek-v3", "base_url": "https://vertex-key.com/api/v1", "api_key": vertex_api_key or "dummy_key"},
         {"name": "Vertex", "model": "free/deepseek-r1", "base_url": "https://vertex-key.com/api/v1", "api_key": vertex_api_key or "dummy_key"},
         {"name": "Vertex", "model": "gemini-2.5-flash-chat", "base_url": "https://vertex-key.com/api/v1", "api_key": vertex_api_key or "dummy_key"},

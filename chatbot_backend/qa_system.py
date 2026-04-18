@@ -20,7 +20,7 @@ class QASystem:
         # Giả lập cấu hình clients từ app.py
         vertex_api_key = os.getenv("vertex_api_key")
         clients_config = [
-            {"name": "Azure", "model": "gpt-4o", "base_url": os.getenv("AZURE_BASE_URL") or "https://your-resource-name.openai.azure.com/", "api_key": os.getenv("AZURE_API_KEY") or "dummy_key", "is_azure": True, "api_version": "2025-01-01-preview"},
+            {"name": "Azure", "model": "gpt-4o", "base_url": "https://ngoclv2606-mmm9hh4o-eastus2.openai.azure.com/", "api_key": os.getenv("AZURE_API_KEY") or "dummy_key", "is_azure": True, "api_version": "2025-01-01-preview"},
             {"name": "Gemini", "model": "gemini-2.0-flash", "base_url": "https://vertex-key.com/api/v1", "api_key": vertex_api_key or "dummy_key"},
         ]
         
