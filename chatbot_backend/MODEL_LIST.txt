@@ -1,0 +1,24 @@
+DANH SÁCH 6 MODEL AI CHO HỆ THỐNG QLHOADON
+
+Dưới đây là thông tin chi tiết dành cho lập trình viên Backend Web để tích hợp AI:
+
+1. ĐỊA CHỈ API (ENDPOINT):
+   POST http://localhost:8000/chat
+
+2. CẤU TRÚC JSON GỬI ĐI (BODY):
+   {
+     "message": "Nội dung câu hỏi của người dùng",
+     "model": "tên_model"
+   }
+
+3. DANH SÁCH CÁC MODEL (Giá trị truyền vào trường "model"):
+   - Azure           (Azure OpenAI GPT-4o - Hoặc chỉ cần: gpt, azure)
+   - onega/claude-sonnet-4-6   (Vertex - Hoặc chỉ cần: claude)
+   - deepseek-v3     (Vertex - Hoặc chỉ cần: deepseek)
+   - gem/gemini-2.5-flash  (Vertex - Hoặc chỉ cần: gemini)
+   - xai/grok-4-fast (Vertex - Hoặc chỉ cần: grok)
+   - pro/gpt-5.2     (Vertex - Hoặc chỉ cần: gpt-5)
+
+4. LƯU Ý:
+   - Nếu không truyền trường "model", hệ thống sẽ tự động chọn model mặc định hoặc dùng model dự phòng nếu có lỗi.
+   - Bạn có thể gọi GET http://localhost:8000/models để lấy danh sách này tự động dưới dạng JSON.

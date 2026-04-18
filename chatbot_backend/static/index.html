@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant | QLHoaDon</title>
+    <!-- Google Fonts for Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            /* Premium Dark Mode Color Palette */
+            --bg-base: #0f172a;
+            /* Slate 900 */
+            --bg-surface: rgba(30, 41, 59, 0.7);
+            /* Slate 800 with opacity */
+            --primary: #3b82f6;
+            /* Blue 500 */
+            --primary-hover: #2563eb;
+            /* Blue 600 */
+            --accent: #8b5cf6;
+            /* Violet 500 */
+            --text-main: #f8fafc;
+            /* Slate 50 */
+            --text-muted: #94a3b8;
+            /* Slate 400 */
+            --user-msg-bg: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            --bot-msg-bg: rgba(51, 65, 85, 0.8);
+            /* Slate 700 */
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15) 0%, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Glassmorphism Container */
+        .chat-container {
+            width: 100%;
+            max-width: 800px;
+            height: 85vh;
+            background: var(--bg-surface);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Header Area */
+        .header {
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(15, 23, 42, 0.4);
+            z-index: 10;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .bot-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.4);
+        }
+
+        .header-title {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-title strong {
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .header-status {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #10b981;
+            /* Emerald 500 */
+            border-radius: 50%;
+            box-shadow: 0 0 8px #10b981;
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+            }
+
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+
+        /* Initial Greeting overlay */
+        .welcome-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            width: 80%;
+            transition: opacity 0.5s ease, visibility 0.5s;
+            z-index: 5;
+        }
+
+        .welcome-overlay h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #fff 0%, var(--text-muted) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-overlay p {
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* Messages Area */
+        .messages {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            scroll-behavior: smooth;
+            z-index: 10;
+        }
+
+        /* Custom Scrollbar */
+        .messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .messages::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .messages::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .message-wrapper {
+            display: flex;
+            width: 100%;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-wrapper.user {
+            justify-content: flex-end;
+        }
+
+        .message {
+            max-width: 75%;
+            padding: 14px 20px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            letter-spacing: 0.3px;
+        }
+
+        .message.bot {
+            background-color: var(--bot-msg-bg);
+            border-radius: 20px 20px 20px 4px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Markdown-like styling within bot messages */
+        .message.bot b,
+        .message.bot strong {
+            color: #fff;
+        }
+
+        .message.bot ul,
+        .message.bot ol {
+            padding-left: 25px;
+            margin-top: 8px;
+            margin-bottom: 8px;
+        }
+
+        .message.bot li {
+            margin-bottom: 4px;
+        }
+
+        .message.user {
+            background: var(--user-msg-bg);
+            border-radius: 20px 20px 4px 20px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Loading Indicator */
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            background-color: var(--bot-msg-bg);
+            padding: 15px 20px;
+            border-radius: 20px 20px 20px 4px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: var(--text-muted);
+            border-radius: 50%;
+            margin: 0 3px;
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+
+        .typing-indicator span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes typing {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+            }
+
+            40% {
+                transform: scale(1);
+            }
+        }
+
+        /* Input Area Area */
+        .input-container {
+            padding: 20px 30px;
+            background: rgba(15, 23, 42, 0.6);
+            border-top: 1px solid var(--border-color);
+            z-index: 10;
+        }
+
+        .input-wrapper {
+            display: flex;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 5px 5px 5px 20px;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper:focus-within {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        #chat-input {
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            padding: 10px 0;
+        }
+
+        #chat-input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-size: 1.1rem;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+        }
+
+        .send-btn:active {
+            transform: scale(0.95);
+        }
+
+        .send-btn:disabled {
+            background: #475569;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Markdown rendering helper classes */
+        .bot-list {
+            padding-left: 20px;
+            margin: 10px 0;
+        }
+
+        .bot-list-item {
+            margin-bottom: 5px;
+            position: relative;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="chat-container">
+
+        <!-- Welcome Overlay -->
+        <div class="welcome-overlay" id="welcome-screen">
+            <h2>Xin chào, tôi là AI Assistant</h2>
+            <p>Phân tích hóa đơn • Tra cứu khách hàng • Báo cáo ERP</p>
+        </div>
+
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <div class="bot-avatar">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div class="header-title">
+                    <strong>Hệ thống QLHoaDon</strong>
+                    <div class="header-status">
+                        <div class="status-dot"></div>
+                        <span>Sẵn sàng hỗ trợ</span>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <input type="password" id="api-token" placeholder="Nhập Token của bạn..."
+                    style="background: rgba(255,255,255,0.1); color: white; border: 1px solid var(--border-color); border-radius: 8px; padding: 5px 10px; font-size: 0.8rem; outline: none; width: 150px; margin-right: 10px;">
+                <select id="model-select" class="model-select"
+                    style="background: rgba(255,255,255,0.1); color: white; border: 1px solid var(--border-color); border-radius: 8px; padding: 5px 10px; font-size: 0.8rem; outline: none; cursor: pointer;">
+                    <option value="Azure">☁️ GPT-4o (Azure)</option>
+                    <option value="free/deepseek-v3">🔍 DeepSeek V3 (Miễn phí)</option>
+                    <option value="free/deepseek-r1">🧠 DeepSeek R1 (Miễn phí)</option>
+                    <option value="gemini-2.5-flash-chat">✨ Gemini 2.5 Flash</option>
+                    <option value="xai/grok-4-fast">⚡ Grok 4 Fast</option>
+                    <option value="omega/claude-sonnet-4-6">🤖 Claude Sonnet 4.6</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        <div class="messages" id="messages">
+            <!-- Messages will be appended here -->
+        </div>
+
+        <!-- Typing Indicator acts as part of messages area -->
+        <div class="typing-indicator" id="loading">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-container">
+            <div class="input-wrapper">
+                <input type="text" id="chat-input" placeholder="Nhập câu lệnh để tra cứu hệ thống..."
+                    autocomplete="off" />
+                <button class="send-btn" id="send-btn" onclick="sendMessage()">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const inputField = document.getElementById("chat-input");
+        const messagesDiv = document.getElementById("messages");
+        const loadingDiv = document.getElementById("loading");
+        const sendBtn = document.getElementById("send-btn");
+        const welcomeScreen = document.getElementById("welcome-screen");
+        const modelSelect = document.getElementById("model-select");
+        const tokenInput = document.getElementById("api-token");
+
+        let isFirstMessage = true;
+
+        // Auto scroll to bottom smoothly
+        function scrollToBottom() {
+            messagesDiv.scrollTo({
+                top: messagesDiv.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
+
+        // Handle enter key
+        inputField.addEventListener("keypress", function (event) {
+            if (event.key === "Enter" && !sendBtn.disabled) {
+                event.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Simple markdown parser to handle bold and lists returned by LLM
+        function parseMarkdown(text) {
+            if (!text) return "";
+            let html = text;
+
+            // Bold
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+            // Lists (Asterisk or Dash followed by space)
+            html = html.replace(/^\s*[\*\-]\s+(.*)/gm, '<li class="bot-list-item">$1</li>');
+
+            // Wrap contiguous LIs in UL
+            html = html.replace(/(<li.*?>.*?<\/li>\n?)+/g, function (match) {
+                return '<ul class="bot-list">' + match + '</ul>';
+            });
+
+            // Numbered Lists
+            html = html.replace(/^\s*\d+\.\s+(.*)/gm, '<li class="bot-list-item">$1</li>');
+            html = html.replace(/(<li class="bot-list-item">.*?<\/li>\n?)+/g, function (match) {
+                // Avoid double wrapping if it was already wrapped in UL
+                if (match.includes('bot-list')) return match;
+                return '<ol class="bot-list">' + match + '</ol>';
+            });
+
+            // Basic line breaks for remaining text
+            html = html.replace(/\n\n/g, '<br><br>').replace(/\n(?!\s*<)/g, '<br>');
+
+            // Cleanup trailing breaks
+            html = html.replace(/<br>\s*<\/(ul|ol)>/g, '</$1>');
+
+            return html;
+        }
+
+        async function sendMessage() {
+            const text = inputField.value.trim();
+            if (!text) return;
+
+            // Hide welcome screen on first interaction
+            if (isFirstMessage) {
+                welcomeScreen.style.opacity = '0';
+                setTimeout(() => welcomeScreen.style.display = 'none', 500);
+                isFirstMessage = false;
+            }
+
+            // Add user message to UI
+            const wrapper = document.createElement("div");
+            wrapper.className = "message-wrapper user";
+            const msg = document.createElement("div");
+            msg.className = "message user";
+            msg.textContent = text;
+            wrapper.appendChild(msg);
+            messagesDiv.appendChild(wrapper);
+
+            // Reset UI state
+            inputField.value = "";
+            inputField.disabled = true;
+            sendBtn.disabled = true;
+            scrollToBottom();
+
+            // Show typing indicator
+            messagesDiv.appendChild(loadingDiv); // Move to bottom
+            loadingDiv.style.display = "flex";
+            scrollToBottom();
+
+            try {
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": tokenInput.value.trim() ? `Bearer ${tokenInput.value.trim()}` : ""
+                    },
+                    body: JSON.stringify({
+                        message: text,
+                        session_id: "test_session_modern",
+                        provider: modelSelect.value
+                    })
+                });
+                const data = await response.json();
+
+                // Hide typing indicator
+                loadingDiv.style.display = "none";
+                inputField.disabled = false;
+                sendBtn.disabled = false;
+                inputField.focus();
+
+                const botWrapper = document.createElement("div");
+                botWrapper.className = "message-wrapper bot";
+                const botMsg = document.createElement("div");
+                botMsg.className = "message bot";
+
+                if (data.reply) {
+                    botMsg.innerHTML = parseMarkdown(data.reply);
+
+                    // Add model indicator
+                    if (data.model) {
+                        const modelBadge = document.createElement("div");
+                        modelBadge.style.fontSize = "0.75rem";
+                        modelBadge.style.color = "var(--text-muted)";
+                        modelBadge.style.marginTop = "8px";
+                        modelBadge.style.textAlign = "right";
+                        modelBadge.style.borderTop = "1px solid rgba(255,255,255,0.1)";
+                        modelBadge.style.paddingTop = "4px";
+                        modelBadge.innerHTML = `<i class="fa-solid fa-microchip" style="margin-right: 4px;"></i>${data.model}`;
+                        botMsg.appendChild(modelBadge);
+                    }
+
+                } else if (data.error) {
+                    botMsg.style.color = "#ef4444"; // Red 500 for error
+                    botMsg.innerHTML = '<strong><i class="fa-solid fa-triangle-exclamation"></i> Lỗi hệ thống:</strong><br>' + data.error;
+                }
+
+                botWrapper.appendChild(botMsg);
+                messagesDiv.appendChild(botWrapper);
+                scrollToBottom();
+
+            } catch (err) {
+                // Handle network error
+                loadingDiv.style.display = "none";
+                inputField.disabled = false;
+                sendBtn.disabled = false;
+
+                const botWrapper = document.createElement("div");
+                botWrapper.className = "message-wrapper bot";
+                const botMsg = document.createElement("div");
+                botMsg.className = "message bot";
+                botMsg.style.color = "#ef4444";
+                botMsg.innerHTML = '<strong><i class="fa-solid fa-wifi"></i> Lỗi kết nối:</strong><br>Không thể kết nối đến máy chủ!';
+
+                botWrapper.appendChild(botMsg);
+                messagesDiv.appendChild(botWrapper);
+                scrollToBottom();
+            }
+        }
+    </script>
+
+</body>
+
+</html>
